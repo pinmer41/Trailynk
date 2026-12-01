@@ -1,0 +1,471 @@
+CREATE DATABASE IF NOT EXISTS `db_hiking_system1`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_general_ci;
+
+USE `db_hiking_system1`;
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- =========================================================
+-- TABLE: admins
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `admins` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `admins` (`id`, `username`, `password_hash`) VALUES
+(1, 'admin', 'admin123');
+
+-- =========================================================
+-- TABLE: geotags
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `geotags` (
+  `geotag_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL,
+  `description` text DEFAULT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `latitude` decimal(10,7) NOT NULL,
+  `longitude` decimal(10,7) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`geotag_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `geotags`
+(`geotag_id`, `name`, `description`, `image_path`, `latitude`, `longitude`, `created_at`)
+VALUES
+(3, 'River Side',
+ 'River that has a lot of native people taking a bath.',
+ 'geotag_1789352341_9f7bfbb1fde4.jpg',
+ 11.1033941,
+ 122.4076445,
+ '2026-09-14 02:19:01');
+
+-- =========================================================
+-- TABLE: geotag_images
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `geotag_images` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `geotag_id` int(11) NOT NULL,
+  `image_path` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_geotag_images_geotag_image` (`geotag_id`,`image_path`),
+  KEY `idx_geotag_images_geotag_id` (`geotag_id`),
+  CONSTRAINT `fk_geotag_images_geotag`
+    FOREIGN KEY (`geotag_id`)
+    REFERENCES `geotags` (`geotag_id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `geotag_images`
+(`id`, `geotag_id`, `image_path`, `created_at`)
+VALUES
+(3, 3, 'geotag_1789352341_9f7bfbb1fde4.jpg', '2026-09-14 02:19:01');
+
+-- =========================================================
+-- TABLE: hiking_preferences
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `hiking_preferences` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `preferred_distance` varchar(50) DEFAULT NULL,
+  `preferred_time` varchar(50) DEFAULT NULL,
+  `preferred_difficulty` varchar(50) DEFAULT NULL,
+  `preferred_attraction` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+    ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_user_preferences` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `hiking_preferences`
+(`id`, `user_id`, `preferred_distance`, `preferred_time`,
+ `preferred_difficulty`, `preferred_attraction`,
+ `created_at`, `updated_at`)
+VALUES
+(5, 12, 'Long (Over 10 km)', 'Over 3 hours', 'Difficult', 'Rivers',
+ '2026-08-25 14:30:20', '2026-08-25 15:27:02'),
+
+(9, 13, 'Short (Under 5 km)', 'Under 1 hour', 'Easy', 'Waterfall',
+ '2026-08-25 16:03:52', '2026-08-25 16:03:52'),
+
+(10, 14, 'Long (Over 10 km)', '1-3 hours', 'Difficult',
+ 'Viewpoints,Waterfall',
+ '2026-08-26 02:55:22', '2026-08-26 02:55:22'),
+
+(11, 15, 'Medium (5-10 km)', '1-3 hours', 'Moderate', 'Waterfall',
+ '2026-08-26 05:28:39', '2026-08-26 05:28:39'),
+
+(12, 16, 'Short (Under 5 km)', '1-3 hours', 'Moderate', 'Summit View',
+ '2026-09-01 14:41:14', '2026-09-01 14:41:14'),
+
+(13, 17, 'Medium (5-10 km)', '1-3 hours', 'Moderate',
+ 'Summit View,Mountains',
+ '2026-09-11 14:14:38', '2026-09-11 14:14:38'),
+
+(14, 18, 'Long (Over 10 km)', '1-3 hours', 'Moderate', 'Waterfall',
+ '2026-09-14 02:22:28', '2026-09-14 02:22:28'),
+
+(16, 21, 'Medium (5-10 km)', 'Over 3 hours', 'Difficult',
+ 'Rivers,Forest Trail',
+ '2026-09-14 15:30:40', '2026-09-14 15:30:40'),
+
+(17, 23, 'Long (Over 10 km)', '1-3 hours', 'Difficult',
+ 'Waterfall,Summit View,Mountains',
+ '2026-09-14 16:19:21', '2026-09-14 16:19:21');
+
+-- =========================================================
+-- TABLE: trail
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `trail` (
+  `trail_id` int(11) NOT NULL AUTO_INCREMENT,
+  `trail_name` varchar(100) NOT NULL,
+  `location` varchar(255) DEFAULT NULL,
+  `difficulty` varchar(20) DEFAULT NULL,
+  `terrain` varchar(150) DEFAULT NULL,
+  `estimated_time` varchar(50) DEFAULT NULL,
+  `distance` varchar(50) DEFAULT NULL,
+  `attraction` text DEFAULT NULL,
+  `safety_hazards` text DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `gpx_path` varchar(255) DEFAULT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`trail_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `trail`
+(`trail_id`, `trail_name`, `location`, `difficulty`, `terrain`,
+ `estimated_time`, `distance`, `attraction`, `safety_hazards`,
+ `description`, `gpx_path`, `image_path`, `created_at`)
+VALUES
+
+(6, 'Inas Trail', 'Lambunao', 'Difficult', 'Rocky Terrain',
+ '1h 25min', '5.3 km', 'WaterFalls, River Side',
+ 'Rocky Trail', 'HAHHA',
+ 'trail_1789350890_e9cb93cb9e2d.gpx',
+ 'trailimg_1789350890_6b0082fac7ae.jpg',
+ '2026-09-14 01:54:50'),
+
+(7, 'Montillano', 'Brgy. Mariit Lambunao Iloilo', 'Easy',
+ 'Muddy Terrain', '45 mins', '0.8 km',
+ 'WaterFalls, River Side', 'Slippery', 'HAHHAHhjfyixyi',
+ 'trail_1789351104_837ee9c6d27b.gpx',
+ 'trailimg_1789351104_6b354ec5c16c.jpg',
+ '2026-09-14 01:58:24'),
+
+(8, 'Mt. Singit', 'Brgy. Panuran Lambunao Iloilo', 'Moderate',
+ 'Lush Terrain and Narrow Path', '2 hours', '7.3 km',
+ 'Summit View', 'Slippery, Narrow Path', 'HAHAHAH',
+ 'trail_1789351488_5184da7db6c7.gpx',
+ 'trailimg_1789351488_a1f4210b6057.jpeg',
+ '2026-09-14 02:04:48'),
+
+(9, 'Maasin Falls', 'Brgy. Sagcup Lambunao Iloilo', 'Easy',
+ 'River Side', '50 mins', '1.2 km',
+ 'WaterFalls, River Side', 'Lush Terrain', 'HAHAHQH',
+ 'trail_1789351766_72bebf672368.gpx',
+ 'trailimg_1789351766_3a9d7cd4baee.jpg',
+ '2026-09-14 02:09:26'),
+
+(10, 'janiuay', 'Brgy. Sagcup Lambunao Iloilo', 'Easy',
+ 'River Side', '50 mins', '1.2 km',
+ 'WaterFalls, River Side', 'Lush Terrain', 'jhcyxc',
+ 'trail_1789402972_8d73037c4051.gpx',
+ 'trailimg_1789402972_666e76231568.jpg',
+ '2026-09-14 16:22:52'),
+
+(11, 'botong', 'Botong Lambunao', 'Moderate',
+ 'River Side', '50 mins', '1.2 km',
+ 'WaterFalls, River Side', 'Lush Terrain', 'huvc',
+ 'trail_1789537357_1a5f4a450c44.gpx',
+ 'trailimg_1789537357_d353a8da9828.png',
+ '2026-09-16 05:42:37');
+
+-- =========================================================
+-- TABLE: trail_images
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `trail_images` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `trail_id` int(11) NOT NULL,
+  `image_path` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_trail_images_trail_image` (`trail_id`,`image_path`),
+  KEY `idx_trail_images_trail_id` (`trail_id`),
+  CONSTRAINT `fk_trail_images_trail`
+    FOREIGN KEY (`trail_id`)
+    REFERENCES `trail` (`trail_id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `trail_images`
+(`id`, `trail_id`, `image_path`, `created_at`)
+VALUES
+(8, 6, 'trailimg_1789350890_6b0082fac7ae.jpg', '2026-09-14 01:54:50'),
+(9, 6, 'trailimg_1789350890_32f4ecf9073b.jpg', '2026-09-14 01:54:50'),
+(10, 7, 'trailimg_1789351104_6b354ec5c16c.jpg', '2026-09-14 01:58:24'),
+(11, 8, 'trailimg_1789351488_a1f4210b6057.jpeg', '2026-09-14 02:04:48'),
+(12, 8, 'trailimg_1789351488_9b3deb04a5a2.jpeg', '2026-09-14 02:04:48'),
+(13, 9, 'trailimg_1789351766_3a9d7cd4baee.jpg', '2026-09-14 02:09:26'),
+(14, 10, 'trailimg_1789402972_666e76231568.jpg', '2026-09-14 16:22:52'),
+(15, 11, 'trailimg_1789537357_d353a8da9828.png', '2026-09-16 05:42:38'),
+(16, 11, 'trailimg_1789537357_b54c27c0b4ff.png', '2026-09-16 05:42:38');
+
+-- =========================================================
+-- TABLE: user
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `user` (
+  `user_id` int(11) NOT NULL AUTO_INCREMENT,
+  `firstname` varchar(100) NOT NULL,
+  `middlename` varchar(100) DEFAULT NULL,
+  `lastname` varchar(100) NOT NULL,
+  `age` int(11) NOT NULL,
+  `address` text DEFAULT NULL,
+  `gender` enum('Male','Female','Other') DEFAULT NULL,
+  `email` varchar(255) NOT NULL,
+  `contact_no` varchar(20) DEFAULT NULL,
+  `username` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `role` enum('hiker','organizer') NOT NULL DEFAULT 'hiker',
+  `account_status` enum('approved','pending','rejected') NOT NULL DEFAULT 'approved',
+  `organizer_status` enum('pending','verified','rejected') DEFAULT NULL,
+  `organizer_requested_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `email` (`email`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `user`
+(`user_id`, `firstname`, `middlename`, `lastname`, `age`, `address`,
+ `gender`, `email`, `contact_no`, `username`, `password`, `role`,
+ `account_status`, `organizer_status`, `organizer_requested_at`, `created_at`)
+VALUES
+
+(1, 'Merwin', 'Posos', 'Pineda', 22, 'Badiangan', 'Male',
+ 'merwin@gmail.com', '092638723542345', 'Merwin', '123456',
+ 'hiker', 'approved', NULL, NULL, '2026-04-13 15:07:28'),
+
+(12, 'nak', 'mak', 'mak', 21, 'majah', 'Female',
+ 'mak@gmail.com', '84646', 'mak', '123456',
+ 'hiker', 'approved', NULL, NULL, '2026-08-25 14:30:10'),
+
+(13, 'lak', 'lak', 'lak', 21, 'maksbsh', 'Male',
+ 'lak@gmail.com', '046645', 'lak', '123456',
+ 'hiker', 'approved', NULL, NULL, '2026-08-25 16:03:41'),
+
+(14, 'jasper', '', 'laruscain', 28, 'lambunao', 'Male',
+ 'jasperallenangelo.lavente@gmail.com', '0999999', 'Jas', 'Jas.Lav28',
+ 'hiker', 'approved', NULL, NULL, '2026-08-26 02:54:54'),
+
+(15, 'jak', 'jak', 'jak', 21, 'mabahdg', 'Female',
+ 'jak@gmail.com', '09464854', 'jak', '123456',
+ 'hiker', 'approved', NULL, NULL, '2026-08-26 05:28:28'),
+
+(16, 'pak', 'pak', 'pak', 21, 'maksbdhi', 'Female',
+ 'pak@gmail.com', '94643846', 'pak', '123456',
+ 'hiker', 'approved', NULL, NULL, '2026-09-01 14:40:55'),
+
+(17, 'john', 'P', 'lomano', 54, 'manshdub', 'Male',
+ 'john@gmail.com', '0643464313', 'john', '123456',
+ 'hiker', 'approved', NULL, NULL, '2026-09-11 14:14:27'),
+
+(18, 'Arvie John', 'Catedrilla', 'Ramos', 21,
+ 'Cabatuan iloilo', 'Male', 'arv@gmail.com', '09706363205',
+ 'Arv', '123456', 'hiker', 'approved', NULL, NULL,
+ '2026-09-14 02:22:08'),
+
+(20, 'jan', 'jan', 'jan', 21, 'nanahdib', 'Female',
+ 'jan@gmail.com', '04664654', 'jan', '123456',
+ 'organizer', 'approved', 'verified', NULL,
+ '2026-09-14 14:53:20'),
+
+(21, 'pan', 'pan', 'pqn', 21, 'mabeig', 'Female',
+ 'pan@gmail.com', '84348', 'pan', '123456',
+ 'hiker', 'approved', NULL, NULL,
+ '2026-09-14 15:30:33'),
+
+(22, 'Van', 'P', 'Luman', 34, 'Badiangan', 'Male',
+ 'van@gmail.com', '0963758412', 'Van', '123456',
+ 'organizer', 'approved', 'verified', NULL,
+ '2026-09-14 16:12:57'),
+
+(23, 'Zan', 'K', 'Parke', 28, 'Manaolan', 'Male',
+ 'zan@gmail.com', '09645138652', 'Zan', '123456',
+ 'hiker', 'approved', NULL, NULL,
+ '2026-09-14 16:19:04'),
+
+(24, 'Man', 'man', 'man', 22, '', 'Male',
+ 'man@gmail.com', '0946345131', 'man', '123456',
+ 'organizer', 'approved', 'verified', NULL,
+ '2026-09-17 02:21:14');
+
+-- =========================================================
+-- TABLE: joiner
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `joiner` (
+  `joiner_id` int(11) NOT NULL AUTO_INCREMENT,
+  `organizer_id` int(11) NOT NULL DEFAULT 0,
+  `trail_id` int(11) DEFAULT NULL,
+  `user_id` int(11) NOT NULL,
+  `hike_name` varchar(100) NOT NULL,
+  `schedule_date` date NOT NULL,
+  `meeting_location` varchar(255) DEFAULT NULL,
+  `starting_point` varchar(255) DEFAULT NULL,
+  `end_point` varchar(255) DEFAULT NULL,
+  `group_size` int(11) NOT NULL,
+  `items` text DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`joiner_id`),
+  KEY `idx_joiner_user` (`user_id`),
+  KEY `idx_organizer` (`organizer_id`),
+  KEY `idx_joiner_trail` (`trail_id`),
+  CONSTRAINT `fk_joiner_trail`
+    FOREIGN KEY (`trail_id`)
+    REFERENCES `trail` (`trail_id`)
+    ON DELETE SET NULL,
+  CONSTRAINT `joiner_ibfk_1`
+    FOREIGN KEY (`user_id`)
+    REFERENCES `user` (`user_id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `joiner`
+(`joiner_id`, `organizer_id`, `trail_id`, `user_id`, `hike_name`,
+ `schedule_date`, `meeting_location`, `starting_point`, `end_point`,
+ `group_size`, `items`, `notes`, `created_at`)
+VALUES
+
+(5, 22, 6, 22, 'Inas Falls', '2026-09-24',
+ 'Lambunao Corner', 'Panuran Covered Gym', 'Mt. Singit Peak',
+ 16, 'Water, Raincoat or Umbrella, Valid ID',
+ 'Before we hike we need to log book in the brgy. hall.',
+ '2026-09-14 16:16:49'),
+
+(6, 24, 8, 24, 'Mt. singit', '2026-09-26',
+ 'Lambunao', 'Brgy Hall', 'Mr singit summit',
+ 18, 'water and foods', 'bring valid id',
+ '2026-09-17 02:23:57');
+
+-- =========================================================
+-- TABLE: hike_joins
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `hike_joins` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `joiner_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `status` enum('pending','accepted','rejected') DEFAULT 'pending',
+  `joined_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_joiner_user` (`joiner_id`,`user_id`),
+  KEY `idx_joiner_status` (`joiner_id`,`status`),
+  KEY `idx_hike_joins_user` (`user_id`),
+  CONSTRAINT `hike_joins_ibfk_1`
+    FOREIGN KEY (`joiner_id`)
+    REFERENCES `joiner` (`joiner_id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `hike_joins_ibfk_2`
+    FOREIGN KEY (`user_id`)
+    REFERENCES `user` (`user_id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `hike_joins`
+(`id`, `joiner_id`, `user_id`, `status`, `joined_at`)
+VALUES
+(5, 5, 23, 'accepted', '2026-09-14 16:19:44'),
+(6, 5, 18, 'accepted', '2026-09-15 06:07:26');
+
+-- =========================================================
+-- TABLE: joined_hikes
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `joined_hikes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `joiner_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `joined_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_joined` (`joiner_id`,`user_id`),
+  KEY `joiner_id` (`joiner_id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- =========================================================
+-- TABLE: join_requests
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS `join_requests` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `joiner_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `status` enum('pending','approved','rejected') DEFAULT 'pending',
+  `joined_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+    ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_request` (`joiner_id`,`user_id`),
+  KEY `joiner_id` (`joiner_id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- =========================================================
+-- AUTO_INCREMENT
+-- =========================================================
+
+ALTER TABLE `admins`
+  AUTO_INCREMENT = 2;
+
+ALTER TABLE `geotags`
+  AUTO_INCREMENT = 6;
+
+ALTER TABLE `geotag_images`
+  AUTO_INCREMENT = 6;
+
+ALTER TABLE `hiking_preferences`
+  AUTO_INCREMENT = 18;
+
+ALTER TABLE `trail`
+  AUTO_INCREMENT = 12;
+
+ALTER TABLE `trail_images`
+  AUTO_INCREMENT = 17;
+
+ALTER TABLE `user`
+  AUTO_INCREMENT = 25;
+
+ALTER TABLE `joiner`
+  AUTO_INCREMENT = 7;
+
+ALTER TABLE `hike_joins`
+  AUTO_INCREMENT = 7;
+
+ALTER TABLE `joined_hikes`
+  AUTO_INCREMENT = 1;
+
+ALTER TABLE `join_requests`
+  AUTO_INCREMENT = 1;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+COMMIT;

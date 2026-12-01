@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- // ORGANIZER MANAGEMENT FEATURE - ADMIN SIDE -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailynk Admin — Organizer Management</title>
+<link rel="stylesheet" href="css/style.css?v=20261006-organizer-premium-v2">
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">🌿 Trailynk Admin</div>
+  <nav>
+    <a href="maps.html">Maps</a>
+    <a href="organizers.html" class="active">Organizer Management</a>
+    <a href="hike-approvals.html">Hike Approvals</a>
+    <a href="#" class="logout" onclick="logoutAdmin(); return false;">Logout</a>
+  </nav>
+</div>
+
+<div class="page-wrap">
+  <div class="page-header-block">
+    <div>
+      <h1 class="page-title">Organizer Management</h1>
+      <p class="page-subtitle">Manage, review, and monitor registered hike organizers.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="refreshOrganizersBtn">Refresh</button>
+  </div>
+
+  <div class="stats-grid" id="organizerSummary">
+    <div class="stat-box card">
+      <span class="stat-label">Total Organizers</span>
+      <strong>0</strong>
+    </div>
+    <div class="stat-box card">
+      <span class="stat-label">Pending</span>
+      <strong>0</strong>
+    </div>
+    <div class="stat-box card">
+      <span class="stat-label">Accepted</span>
+      <strong>0</strong>
+    </div>
+    <div class="stat-box card">
+      <span class="stat-label">Rejected</span>
+      <strong>0</strong>
+    </div>
+  </div>
+
+  <div class="toolbar card">
+    <div class="toolbar-row">
+      <div class="field toolbar-field search-field">
+        <label for="organizerSearch">Search organizer</label>
+        <input id="organizerSearch" type="search" placeholder="Search by name or email" />
+      </div>
+      <div class="field toolbar-field filter-field">
+        <label for="accountStatusFilter">Account Status</label>
+        <select id="accountStatusFilter">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Accepted/Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    <div class="card table-card">
+      <div class="table-header-row">
+        <h2>Organizer List</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Organizer</th>
+              <th>Email</th>
+              <th>Account Status</th>
+              <th>Registered Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="organizerRows">
+            <tr><td colspan="6" class="empty-state">Loading organizer data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="card detail-card">
+      <div class="detail-header">
+        <div>
+          <p class="detail-eyebrow">Organizer profile</p>
+          <h2 id="selectedOrganizerName">Select an organizer</h2>
+        </div>
+        <span id="selectedOrganizerBadge" class="badge badge-pending">Pending</span>
+      </div>
+      <div class="detail-list">
+        <div class="detail-item">
+          <label>Email</label>
+          <div id="detailEmail">—</div>
+        </div>
+        <div class="detail-item">
+          <label>Username</label>
+          <div id="detailUsername">—</div>
+        </div>
+        <div class="detail-item">
+          <label>Contact</label>
+          <div id="detailContact">—</div>
+        </div>
+        <div class="detail-item">
+          <label>Account status</label>
+          <div id="detailAccountStatus">—</div>
+        </div>
+        <div class="detail-item">
+          <label>Registration date</label>
+          <div id="detailCreatedAt">—</div>
+        </div>
+        <div class="detail-item">
+          <label>Hikes organized</label>
+          <div id="detailHikesOrganized">0</div>
+        </div>
+      </div>
+      <div id="detailActions" class="detail-actions"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="deleteOrganizerModal" class="modal-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteOrganizerTitle">
+    <button type="button" class="close-x" aria-label="Close dialog" onclick="closeDeleteOrganizerModal()">✕</button>
+    <h3 id="deleteOrganizerTitle">Delete organizer account</h3>
+    <p id="deleteOrganizerMessage" class="danger-message">Are you sure you want to delete this organizer account? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" onclick="closeDeleteOrganizerModal()">Cancel</button>
+      <button type="button" id="confirmDeleteOrganizerBtn" class="btn btn-danger">Delete Organizer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/config.js?v=20261006-organizer-premium-v2"></script>
+<script src="js/toast.js?v=20261006-organizer-premium-v2"></script>
+<script src="js/organizers.js?v=20261006-organizer-premium-v2"></script>
+</body>
+</html>

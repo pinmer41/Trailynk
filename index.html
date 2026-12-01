@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailynk Admin — Login</title>
+<link rel="stylesheet" href="css/style.css?v=20261006-lan-mobile">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="card login-card">
+      <div class="login-logo">🌿</div>
+      <h2>Trailynk Admin</h2>
+      <p class="sub">Sign in to manage trails, organizers &amp; joiners</p>
+      <form id="loginForm">
+        <div class="field" style="text-align:left">
+          <label>Username</label>
+          <input type="text" id="username" autocomplete="username" required>
+        </div>
+        <div class="field" style="text-align:left">
+          <label>Password</label>
+          <input type="password" id="password" autocomplete="current-password" required>
+        </div>
+        <div class="error-text" id="errorText"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;" id="loginBtn">Log In</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=20261006-lan-mobile"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errorText = document.getElementById('errorText');
+      errorText.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+
+      try {
+        const data = await Api.postJson('admin_login.php', {
+          username: document.getElementById('username').value.trim(),
+          password: document.getElementById('password').value,
+        });
+
+        if (data.success) {
+          sessionStorage.setItem('trailynk_admin_logged_in', '1');
+          sessionStorage.setItem('trailynk_admin_username', data.username || '');
+          window.location.href = 'maps.html';
+        } else {
+          errorText.textContent = data.message || 'Invalid credentials';
+        }
+      } catch (err) {
+        errorText.textContent = 'Could not reach XAMPP. Check that Apache is running and this device can reach the laptop on the same network.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Log In';
+      }
+    });
+  </script>
+</body>
+</html>

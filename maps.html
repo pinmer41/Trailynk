@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailynk Admin — Maps</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css?v=20261006-geolocation-diagnostics">
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">🌿 Trailynk Admin</div>
+  <nav>
+    <a href="maps.html" class="active">Maps</a>
+    <a href="organizers.html">Organizer Management</a>
+    <a href="hike-approvals.html">Hike Approvals</a>
+    <a href="#" class="logout" onclick="logoutAdmin(); return false;">Logout</a>
+  </nav>
+</div>
+
+<div class="page-wrap maps-page">
+  <div class="map-stage">
+    <div id="map"></div>
+
+    <div class="map-overlay map-actions">
+      <button class="btn btn-primary" id="btnAddTrail">＋ Add Trail</button>
+      <button class="btn btn-primary" id="btnAddGeotag">＋ Add Geotag</button>
+    </div>
+    <div class="map-overlay map-hint">Right-click anywhere on the map to add a geotagged location.</div>
+
+    <aside class="map-legend" aria-label="Map legend">
+      <h2>Map Legend</h2>
+      <div class="legend-item"><span class="legend-marker attraction">●</span><span>Geotagged Attraction</span></div>
+      <div class="legend-item"><span class="legend-marker trail">●</span><span>Trail</span></div>
+      <div class="legend-item"><span class="legend-swatch forest"></span><span>Forest / Protected Area</span></div>
+      <div class="legend-item"><span class="legend-line road"></span><span>Major Road</span></div>
+      <div class="legend-item"><span class="legend-line boundary"></span><span>Boundary</span></div>
+      <div class="legend-item"><span class="legend-line river"></span><span>River</span></div>
+    </aside>
+  </div>
+
+  <div id="trailInfoCard" class="trail-info-card hidden" aria-live="polite">
+    <div class="trail-info-header">
+      <h3 id="trailInfoName">Trail</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="closeTrailInfoBtn">Close</button>
+    </div>
+    <div id="trailInfoBody" class="trail-info-body"></div>
+  </div>
+</div>
+
+<!-- ── Add / Edit Trail Modal ─────────────────────────────────────────── -->
+<div class="modal-overlay" id="trailModalOverlay">
+  <div class="modal">
+    <span class="close-x" onclick="closeTrailModal()">&times;</span>
+    <h3 id="trailModalTitle">Add Trail</h3>
+    <p class="page-subtitle" style="margin-top:2px;">GPX route is saved to the server; only the file path is stored in MySQL.</p>
+    <form id="trailForm" enctype="multipart/form-data">
+      <input type="hidden" id="trail_id">
+      <div class="field"><label>Trail Name *</label><input type="text" id="trail_name" required></div>
+      <div class="field-row">
+        <div class="field"><label>Location</label><input type="text" id="location" placeholder="e.g. Janiuay, Iloilo"></div>
+        <div class="field"><label>Distance</label><input type="text" id="distance" placeholder="e.g. 5.6 km"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Estimated Hiking Time</label><input type="text" id="estimated_time" placeholder="e.g. 2h 30m"></div>
+        <div class="field">
+          <label>Difficulty *</label>
+          <select id="difficulty" required>
+            <option value="">Select</option>
+            <option>Easy</option><option>Moderate</option><option>Difficult</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Terrain</label><input type="text" id="terrain" placeholder="e.g. Rocky, forested trail"></div>
+      <div class="field"><label>Attraction</label><input type="text" id="attraction" placeholder="e.g. Waterfall, Viewpoints"></div>
+      <div class="field"><label>Safety Hazards</label><input type="text" id="safety_hazards" placeholder="e.g. Slippery rocks"></div>
+      <div class="field"><label>Description</label><textarea id="description" rows="3"></textarea></div>
+      <div class="field">
+        <label>GPX File <span id="gpxRequiredMark">*</span></label>
+        <input type="file" id="gpx_file" accept=".gpx">
+        <div id="existingGpxNote" style="font-size:11.5px;color:var(--gray);margin-top:4px;"></div>
+      </div>
+      <div class="field">
+        <label>Trail Images</label>
+        <input type="file" id="trail_image" accept=".jpg,.jpeg,.png,.webp" multiple>
+        <div id="trailImagePreview" class="image-preview" style="margin-top:8px;"></div>
+        <div id="existingImgNote" style="font-size:11.5px;color:var(--gray);margin-top:4px;"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeTrailModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="trailSubmitBtn">Save Trail</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Add / Edit Geotag Modal ────────────────────────────────────────── -->
+<div class="modal-overlay" id="geotagModalOverlay">
+  <div class="modal">
+    <span class="close-x" onclick="closeGeotagModal()">&times;</span>
+    <h3 id="geotagModalTitle">Add Geotagged Location</h3>
+    <form id="geotagForm" enctype="multipart/form-data">
+      <input type="hidden" id="geotag_id">
+      <div class="field-row">
+        <div class="field"><label>Latitude</label><input type="text" id="geo_lat" readonly></div>
+        <div class="field"><label>Longitude</label><input type="text" id="geo_lng" readonly></div>
+      </div>
+      <div class="field">
+        <button type="button" class="btn btn-outline btn-sm" id="btnUseCurrentLocation">Use Current Location</button>
+        <div id="geotagLocationStatus" style="font-size:12px;color:var(--gray);margin-top:6px;white-space:pre-line;overflow-wrap:anywhere;" aria-live="polite"></div>
+        <div id="geotagSecureHelp" class="location-secure-help" hidden>
+          Chrome requires HTTPS to provide location from a LAN IP. Open the
+          <a href="https://10.143.103.218/trailynk_admin/web/maps.html">secure Trailynk page</a>
+          and, if Chrome reports a certificate warning, install the
+          <a href="../dev-certs/trailynk-lan-ca.crt" download>development CA certificate</a>
+          on Android as a CA certificate before reopening the secure page.
+        </div>
+      </div>
+      <div class="field"><label>Location Name *</label><input type="text" id="geo_name" maxlength="150" required></div>
+      <div class="field"><label>Description</label><textarea id="geo_description" rows="3"></textarea></div>
+      <div class="field">
+        <label>Images</label>
+        <input type="file" id="geo_image" accept=".jpg,.jpeg,.png,.webp" multiple>
+        <input type="file" id="geo_camera_image" accept="image/*" capture="environment" hidden>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCaptureGeotagPhoto" style="margin-top:8px;">📷 Take / Retake Photo</button>
+        <div id="geotagImagePreview" class="image-preview" style="margin-top:8px;"></div>
+        <div id="existingGeoImgNote" style="font-size:11.5px;color:var(--gray);margin-top:4px;"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeGeotagModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="geotagSubmitBtn">Save Location</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-gpx@1.7.0/gpx.min.js"></script>
+<script src="js/config.js?v=20261006-lan-mobile"></script>
+<script src="js/toast.js"></script>
+<script src="js/maps.js?v=20261006-geolocation-diagnostics"></script>
+</body>
+</html>

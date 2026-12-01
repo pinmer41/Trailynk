@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailynk Admin — Joiners</title>
+<link rel="stylesheet" href="css/style.css?v=20261006-lan-mobile">
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">🌿 Trailynk Admin</div>
+  <nav>
+    <a href="maps.html">Maps</a>
+    <a href="organizers.html">Organizers</a>
+    <a href="hike-approvals.html">Hike Approvals</a>
+    <a href="joiners.html" class="active">Joiners</a>
+    <a href="#" class="logout" onclick="logoutAdmin(); return false;">Logout</a>
+  </nav>
+</div>
+
+<div class="page-wrap">
+  <h1 class="page-title">Joiners</h1>
+  <p class="page-subtitle">Monitor organized hikes and who has joined them. Click a hike to see its participants.</p>
+
+  <div class="split">
+    <div class="card table-card">
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Hike</th><th>Organizer</th><th>Date</th><th>Accepted</th><th>Approval</th><th>Schedule</th></tr>
+        </thead>
+        <tbody id="hikeRows">
+          <tr><td colspan="6" class="empty-state">Loading…</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card" style="padding:18px;" id="detailPanel">
+      <div class="empty-state">Select a hike on the left to view its joiners.</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/config.js?v=20261006-lan-mobile"></script>
+<script src="js/toast.js"></script>
+<script src="js/joiners.js?v=20261006-lan-mobile"></script>
+</body>
+</html>

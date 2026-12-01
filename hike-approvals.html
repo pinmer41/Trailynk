@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailynk Admin — Hike Approvals</title>
+<link rel="stylesheet" href="css/style.css?v=20261110-hike-approvals">
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">🌿 Trailynk Admin</div>
+  <nav>
+    <a href="maps.html">Maps</a>
+    <a href="organizers.html">Organizer Management</a>
+    <a href="hike-approvals.html" class="active">Hike Approvals</a>
+    <a href="#" class="logout" onclick="logoutAdmin(); return false;">Logout</a>
+  </nav>
+</div>
+
+<main class="page-wrap">
+  <div class="page-header-block">
+    <div>
+      <h1 class="page-title">Organized Hike Requests</h1>
+      <p class="page-subtitle">Review submitted hikes before they are published to hikers.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="refreshHikesBtn">Refresh</button>
+  </div>
+
+  <section class="stats-grid" id="hikeApprovalSummary" aria-label="Hike approval summary"></section>
+
+  <section class="toolbar card">
+    <div class="toolbar-row approval-toolbar">
+      <div class="field toolbar-field search-field">
+        <label for="hikeSearch">Search hikes</label>
+        <input id="hikeSearch" type="search" placeholder="Hike, organizer, email, or trail">
+      </div>
+      <div class="field toolbar-field filter-field">
+        <label for="hikeStatusFilter">Approval status</label>
+        <select id="hikeStatusFilter">
+          <option value="pending">Pending</option>
+          <option value="all">All statuses</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card table-card">
+    <div class="table-header-row"><h2>Submitted organized hikes</h2></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Hike</th>
+            <th>Organizer</th>
+            <th>Trail</th>
+            <th>Schedule</th>
+            <th>Meeting location</th>
+            <th>Group</th>
+            <th>Approval</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="hikeApprovalRows">
+          <tr><td colspan="8" class="empty-state">Loading submissions…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="hikeDetailsModal" class="modal-overlay" aria-hidden="true">
+  <section class="modal approval-details-modal" role="dialog" aria-modal="true" aria-labelledby="hikeDetailsTitle">
+    <button type="button" class="close-x" aria-label="Close dialog" id="closeHikeDetailsBtn">✕</button>
+    <h3 id="hikeDetailsTitle">Hike details</h3>
+    <div id="hikeDetailContent" class="approval-detail-grid"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-outline" id="dismissHikeDetailsBtn">Close</button></div>
+  </section>
+</div>
+
+<div id="reviewHikeModal" class="modal-overlay" aria-hidden="true">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="reviewHikeTitle">
+    <button type="button" class="close-x" aria-label="Close dialog" id="closeReviewHikeBtn">✕</button>
+    <h3 id="reviewHikeTitle">Confirm decision</h3>
+    <p id="reviewHikeMessage" class="page-subtitle"></p>
+    <div class="field" id="rejectionReasonField" hidden>
+      <label for="rejectionReason">Reason for rejection *</label>
+      <textarea id="rejectionReason" rows="4" maxlength="2000" placeholder="Explain why this hike was not approved"></textarea>
+    </div>
+    <div class="error-text" id="reviewHikeError" role="alert"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" id="cancelReviewHikeBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirmReviewHikeBtn">Confirm</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/config.js?v=20261110-hike-approvals"></script>
+<script src="js/toast.js"></script>
+<script src="js/hike-approvals.js?v=20261110-hike-approvals"></script>
+</body>
+</html>
